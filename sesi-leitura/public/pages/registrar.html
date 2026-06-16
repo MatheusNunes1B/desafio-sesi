@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Registrar Leitura — SESI</title>
+  <link rel="stylesheet" href="../css/global.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+</head>
+<body style="background:var(--off-white)">
+
+<!-- HEADER -->
+<div class="register-header">
+  <button class="back-btn" id="btn-back">←</button>
+  <h2>Registrar leitura</h2>
+</div>
+
+<!-- FLIP DISPLAY -->
+<div class="flip-label" style="margin-top:28px">Quantos minutos você leu hoje?</div>
+<div class="flip-display">
+  <div class="flip-digit" id="digit-tens">0</div>
+  <div class="flip-digit" id="digit-ones">0</div>
+</div>
+<div class="flip-label" style="margin-top:4px">minutos</div>
+
+<!-- REMAINING HINT -->
+<div class="remaining-hint" id="remaining-hint">Carregando...</div>
+
+<!-- ERROR / SUCCESS -->
+<div id="reg-alert" class="alert hidden" style="margin:0 20px 12px"></div>
+
+<!-- NUMPAD -->
+<div class="numpad">
+  <button class="numpad-btn" data-val="1">1</button>
+  <button class="numpad-btn" data-val="2">2</button>
+  <button class="numpad-btn" data-val="3">3</button>
+  <button class="numpad-btn" data-val="4">4</button>
+  <button class="numpad-btn" data-val="5">5</button>
+  <button class="numpad-btn" data-val="6">6</button>
+  <button class="numpad-btn" data-val="7">7</button>
+  <button class="numpad-btn" data-val="8">8</button>
+  <button class="numpad-btn" data-val="9">9</button>
+  <button class="numpad-btn" data-val="del">⌫</button>
+  <button class="numpad-btn" data-val="0">0</button>
+  <button class="numpad-btn ok-btn" id="btn-ok">OK</button>
+</div>
+
+<!-- TIP -->
+<div class="tip-box">
+  <div class="tip-icon">💡</div>
+  <div class="tip-text" id="tip-text">
+    A meta diária recomendada é de <strong>16 minutos</strong> de leitura.
+  </div>
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-screen hidden" id="success-screen">
+  <div class="success-icon">📚</div>
+  <div class="success-title">Você é um leitor incrível! ✨</div>
+  <div class="success-sub" id="success-msg">Você registrou <strong>—</strong> minutos hoje.</div>
+  <div class="success-meta" id="success-meta">—</div>
+  <button class="btn" style="background:white;color:var(--red);font-weight:900;margin-top:8px;border-radius:var(--radius-full);padding:14px 32px" id="btn-entendi">Entendido! 🎉</button>
+</div>
+
+<script src="../js/db.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+(function() {
+  const user = Auth.requireAuth();
+  if (!user) return;
+
+  let inputStr = '';
+
+  const digitTens = document.getElementById('digit-tens');
+  const digitOnes = document.getElementById('digit-ones');
+  const hintEl = document.getElementById('remaining-hint');
+  const alertEl = document.getElementById('reg-alert');
+  const tipEl = document.getElementById('tip-text');
+
+  function updateHint() {
+    const already = DB.getTodayMinutes(user.id);
+    const remaining = DB.getRemainingToday(user.id);
+    if (remaining <= 0) {
+      hintEl.innerHTML = '🎉 Meta de hoje já completa!';
+      hintEl.style.color = 'var(--green)';
+    } else {
+      hintEl.innerHTML = `Restam <span>${remaining} min</span> para sua meta diária.`;
+    }
+    if (already > 0) {
+      tipEl.innerHTML = `Você já registrou <strong>${already} min</strong> hoje. Restam <strong>${remaining} min</strong> disponíveis.`;
+    }
+  }
+  updateHint();
+
+  function updateDisplay() {
+    const val = inputStr.padStart(2, '0').slice(-2);
+    digitTens.textContent = val[0];
+    digitOnes.textContent = val[1];
+    // Animate
+    [digitTens, digitOnes].forEach(d => {
+      d.style.transform = 'scale(1.08)';
+      setTimeout(() => d.style.transform = '', 100);
+    });
+    alertEl.classList.add('hidden');
+  }
+
+  function showAlert(msg, type = 'error') {
+    alertEl.textContent = msg;
+    alertEl.className = `alert alert-${type}`;
+    alertEl.classList.remove('hidden');
+  }
+
+  document.querySelectorAll('.numpad-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.val;
+      if (val === 'del') {
+        inputStr = inputStr.slice(0, -1);
+      } else if (val === 'ok') {
+        submitReading();
+        return;
+      } else {
+        if (inputStr.length >= 2) return; // max 2 digits
+        inputStr += val;
+      }
+      updateDisplay();
+    });
+  });
+
+  document.getElementById('btn-ok').addEventListener('click', submitReading);
+
+  function submitReading() {
+    const mins = parseInt(inputStr, 10) || 0;
+    if (mins < 1) { showAlert('Digite quantos minutos você leu.'); return; }
+
+    // Front-end validation
+    const remaining = DB.getRemainingToday(user.id);
+    if (mins > remaining) {
+      showAlert(remaining <= 0
+        ? `Você já atingiu sua meta de ${DB.DAILY_LIMIT} minutos hoje! 🎉`
+        : `Você só pode registrar mais ${remaining} min hoje (meta: ${DB.DAILY_LIMIT} min/dia).`,
+        remaining <= 0 ? 'info' : 'error'
+      );
+      return;
+    }
+
+    // Back-end validation (via DB.registerMinutes which re-checks)
+    const result = DB.registerMinutes(user.id, mins);
+    if (!result.ok) {
+      showAlert(result.error);
+      return;
+    }
+
+    // Show success
+    const screen = document.getElementById('success-screen');
+    const today = result.totalHoje;
+    const rem = result.remaining;
+    document.getElementById('success-msg').innerHTML =
+      `Você registrou <strong>${mins} minutos</strong> hoje.`;
+    document.getElementById('success-meta').textContent =
+      rem > 0
+        ? `Total hoje: ${today} min — Restam ${rem} min para a meta! 📖`
+        : `Total hoje: ${today} min — Meta diária completa! 🏆`;
+    screen.classList.remove('hidden');
+  }
+
+  document.getElementById('btn-entendi').addEventListener('click', () => {
+    window.location.href = 'home.html';
+  });
+
+  document.getElementById('btn-back').addEventListener('click', () => {
+    window.location.href = 'home.html';
+  });
+})();
+</script>
+</body>
+</html>

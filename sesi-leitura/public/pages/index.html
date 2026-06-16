@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <title>SESI Leitura — Entrar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap"
+        rel="stylesheet" />
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Nunito', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            red: '#D0001B',
+                            'red-dark': '#A8001A',
+                            'red-light': '#FF2035',
+                        },
+                    },
+                },
+            },
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+        }
+
+        /* ── Página inteira ── */
+        .page-bg {
+            min-height: 100svh;
+            background: #f0ece8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ── Wrapper externo ── */
+        .shell {
+            position: relative;
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        /* ── Borda/blob vermelha atrás ── */
+        .red-backdrop {
+            position: absolute;
+            /* cobre o lado esquerdo + invade o card do formulário */
+            top: 32px;
+            /* distância do topo → aumente para ela começar mais baixo */
+            left: -16px;
+            /* quanto ela "vaza" para fora do card à esquerda */
+            width: calc(50% + 80px);
+            /* ← aqui você controla quanto ela invade o formulário */
+            bottom: -16px;
+            /* quanto ela "vaza" para baixo do card */
+            border-radius: 24px;
+            z-index: 0;
+        }
+
+        /* ── Card principal (hero + formulário) ── */
+        .main-card {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: row;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, .18);
+            min-height: 600px;
+        }
+
+        /* ── Painel esquerdo: imagem ── */
+        .hero-panel {
+            position: relative;
+            flex: 0 0 46%;
+            overflow: hidden;
+            background: #c8d8b0;
+            /* fallback enquanto imagem carrega */
+        }
+
+        .hero-panel img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+        }
+
+        /* logo + tagline flutuando sobre a imagem */
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 28px 24px;
+            background: linear-gradient(180deg,
+                    rgba(0, 0, 0, .30) 0%,
+                    rgba(0, 0, 0, .0) 38%,
+                    rgba(0, 0, 0, .0) 62%,
+                    rgba(0, 0, 0, .22) 100%);
+        }
+
+        .sesi-senai-badge {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .25);
+        }
+
+        .badge-sesi {
+            background: #D0001B;
+            color: #fff;
+            font-weight: 900;
+            font-size: 15px;
+            letter-spacing: .06em;
+            padding: 5px 11px;
+        }
+
+        .badge-sep {
+            background: #fff;
+            color: #333;
+            font-weight: 900;
+            font-size: 14px;
+            padding: 5px 6px;
+        }
+
+        .badge-senai {
+            background: #003087;
+            color: #fff;
+            font-weight: 900;
+            font-size: 15px;
+            letter-spacing: .06em;
+            padding: 5px 11px;
+        }
+
+        .hero-tagline {
+            margin-top: auto;
+            background: rgba(255, 255, 255, .18);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, .30);
+            border-radius: 999px;
+            padding: 6px 16px;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* ── Painel direito: formulário ── */
+        .form-panel {
+            flex: 1;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 44px 40px;
+        }
+
+        /* inputs */
+        .field-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .field-icon {
+            position: absolute;
+            left: 14px;
+            color: #9ca3af;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .field-input {
+            width: 100%;
+            padding: 12px 14px 12px 40px;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 600;
+            color: #111;
+            background: #fafafa;
+            transition: border-color .15s, box-shadow .15s;
+            outline: none;
+        }
+
+        .field-input::placeholder {
+            color: #c0c6d0;
+            font-weight: 600;
+        }
+
+        .field-input:focus {
+            border-color: #D0001B;
+            box-shadow: 0 0 0 3px rgba(208, 0, 27, .08);
+            background: #fff;
+        }
+
+        /* botão principal */
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            border-radius: 999px;
+            background: #D0001B;
+            color: #fff;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 800;
+            font-size: 15px;
+            border: none;
+            cursor: pointer;
+            transition: background .15s, transform .1s, box-shadow .15s;
+        }
+
+        .btn-primary:hover {
+            background: #A8001A;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(208, 0, 27, .32);
+        }
+
+        .btn-primary:active {
+            transform: none;
+        }
+
+        .btn-primary:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        /* botão Google */
+        .btn-google {
+            width: 100%;
+            padding: 12px;
+            border-radius: 999px;
+            background: #fff;
+            border: 1.5px solid #e5e7eb;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            color: #111;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background .15s, box-shadow .15s;
+        }
+
+        .btn-google:hover {
+            background: #f9f9f9;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .07);
+        }
+
+        .google-g {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #c0c6d0;
+            font-size: 12px;
+            font-weight: 700;
+            margin: 14px 0;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e5e7eb;
+        }
+
+        /* erro */
+        .error-box {
+            display: none;
+            margin-bottom: 12px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: #fff0f2;
+            border: 1.5px solid #ffd0d6;
+            color: #D0001B;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* ════════════════════════════════════════════════
+       MOBILE  (< 768 px)
+       Layout: imagem full-width em cima, form embaixo
+    ════════════════════════════════════════════════ */
+        @media (max-width: 767px) {
+            .page-bg {
+                align-items: flex-start;
+                background: #D0001B;
+                /* vermelho cobre topo */
+            }
+
+            .shell {
+                max-width: 100%;
+            }
+
+            /* sem backdrop decorativo no mobile */
+            .red-backdrop {
+                display: none;
+            }
+
+            .main-card {
+                flex-direction: column;
+                border-radius: 0;
+                box-shadow: none;
+                min-height: 100svh;
+            }
+
+            .hero-panel {
+                flex: 0 0 auto;
+                height: 54vw;
+                min-height: 220px;
+                max-height: 300px;
+                border-radius: 0;
+            }
+
+            /* no mobile a página-fundo já é vermelha, imagem ocupa topo */
+            .hero-panel img {
+                object-position: center 20%;
+            }
+
+            .hero-overlay {
+                padding: 18px 16px;
+            }
+
+            .badge-sesi,
+            .badge-senai {
+                font-size: 13px;
+                padding: 4px 10px;
+            }
+
+            .badge-sep {
+                font-size: 12px;
+                padding: 4px 5px;
+            }
+
+            .hero-tagline {
+                font-size: 12px;
+                padding: 5px 13px;
+            }
+
+            .form-panel {
+                flex: 1;
+                border-radius: 20px 20px 0 0;
+                margin-top: -20px;
+                padding: 28px 20px 36px;
+                box-shadow: 0 -8px 32px rgba(0, 0, 0, .12);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-bg">
+        <div class="shell px-4 md:px-6 py-4 md:py-8">
+
+            <!-- Borda vermelha decorativa (desktop) -->
+            <div class="red-backdrop"></div>
+
+            <!-- Card principal -->
+            <div class="main-card">
+
+                <!-- ── PAINEL ESQUERDO: ilustração ── -->
+                <div class="hero-panel">
+                    <!--
+          IMAGEM: salve em  sesi-leitura/public/img/hero-login.png
+          e sirva via Vercel como recurso estático em /img/hero-login.png
+        -->
+                    <img src="../img/hero-login.png" alt="Menino sentado em um livro aberto em um cenário de fantasia"
+                        loading="eager" />
+                    <div class="hero-overlay">
+                        <!-- Logo SESI-SENAI -->
+                        <div class="sesi-senai-badge">
+                            <span class="badge-sesi">SESI</span>
+                            <span class="badge-sep">–</span>
+                            <span class="badge-senai">SENAI</span>
+                        </div>
+
+                        <!-- Tagline -->
+                        <span class="hero-tagline">Ler hoje, transformar o amanhã.</span>
+                    </div>
+                </div>
+
+                <!-- ── PAINEL DIREITO: formulário ── -->
+                <div class="form-panel">
+
+                    <h2 style="font-size:22px;font-weight:900;color:#111;margin-bottom:4px;">
+                        Entrar na sua conta
+                    </h2>
+                    <p style="font-size:13px;font-weight:600;color:#9ca3af;margin-bottom:24px;">
+                        Acesse com seu RM ou e-mail institucional SESI.
+                    </p>
+
+                    <!-- Mensagem de erro -->
+                    <div id="login-error" class="error-box" role="alert"></div>
+
+                    <!-- RM / e-mail -->
+                    <div style="margin-bottom:14px;">
+                        <label for="inp-rm" style="display:block;font-size:11px;font-weight:800;color:#6b7280;
+                        text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;">
+                            RM ou e-mail institucional
+                        </label>
+                        <div class="field-wrap">
+                            <span class="field-icon">
+                                <!-- person icon -->
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                    <circle cx="12" cy="7" r="4" />
+                                </svg>
+                            </span>
+                            <input id="inp-rm" type="text" class="field-input" placeholder="RM ou e-mail institucional"
+                                autocomplete="username" inputmode="text" />
+                        </div>
+                    </div>
+
+                    <!-- Senha -->
+                    <div style="margin-bottom:12px;">
+                        <label for="inp-senha" style="display:block;font-size:11px;font-weight:800;color:#6b7280;
+                        text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;">
+                            Senha
+                        </label>
+                        <div class="field-wrap">
+                            <span class="field-icon">
+                                <!-- lock icon -->
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                </svg>
+                            </span>
+                            <input id="inp-senha" type="password" class="field-input" placeholder="Senha"
+                                autocomplete="current-password" style="padding-right:44px;" />
+                            <button id="toggle-pw" type="button" aria-label="Mostrar senha" style="position:absolute;right:12px;background:none;border:none;
+                           cursor:pointer;color:#9ca3af;display:flex;align-items:center;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Lembrar / Esqueci -->
+                    <div style="display:flex;align-items:center;justify-content:space-between;
+                    margin-bottom:20px;font-size:12px;font-weight:700;">
+                        <label style="display:flex;align-items:center;gap:6px;color:#6b7280;cursor:pointer;">
+                            <input type="checkbox" id="lembrar" style="accent-color:#D0001B;width:14px;height:14px;" />
+                            Lembrar-me
+                        </label>
+                        <a href="#" style="color:#D0001B;text-decoration:none;font-weight:800;"
+                            onmouseover="this.style.textDecoration='underline'"
+                            onmouseout="this.style.textDecoration='none'">
+                            Esqueci minha senha
+                        </a>
+                    </div>
+
+                    <!-- Botão Entrar -->
+                    <button id="btn-login" class="btn-primary">Entrar</button>
+
+                    <!-- Divisor -->
+                    <div class="divider">ou continue com</div>
+
+                    <!-- Google -->
+                    <button id="btn-google" class="btn-google">
+                        <!-- Google G colorido -->
+                        <svg class="google-g" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                                fill="#4285F4" />
+                            <path
+                                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                                fill="#34A853" />
+                            <path
+                                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                                fill="#FBBC05" />
+                            <path
+                                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                                fill="#EA4335" />
+                        </svg>
+                        Entrar com Google
+                    </button>
+
+                    <!-- Registro -->
+                    <p style="text-align:center;margin-top:18px;font-size:12px;
+                  font-weight:600;color:#9ca3af;">
+                        Ainda não tem conta?
+                        <a href="#" style="color:#D0001B;font-weight:800;text-decoration:none;"
+                            onmouseover="this.style.textDecoration='underline'"
+                            onmouseout="this.style.textDecoration='none'">
+                            Fale com sua escola.
+                        </a>
+                    </p>
+
+                    <!-- Rodapé -->
+                    <div style="margin-top:auto;padding-top:24px;border-top:1px solid #f0f0f0;
+                    text-align:center;font-size:11px;font-weight:600;color:#c0c6d0;">
+                        © 2025 SESI-SP · Todos os direitos reservados ·
+                        <a href="#" style="color:#D0001B;text-decoration:none;"
+                            onmouseover="this.style.textDecoration='underline'"
+                            onmouseout="this.style.textDecoration='none'">
+                            Política de privacidade
+                        </a>
+                    </div>
+
+                </div>
+                <!-- /form-panel -->
+            </div>
+            <!-- /main-card -->
+
+        </div>
+    </div>
+
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/js/supabase.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/login.js"></script>
+
+    <script>
+        /* toggle senha */
+        const togglePw = document.getElementById('toggle-pw');
+        const inpSenha = document.getElementById('inp-senha');
+        if (togglePw && inpSenha) {
+            togglePw.addEventListener('click', () => {
+                const show = inpSenha.type === 'password';
+                inpSenha.type = show ? 'text' : 'password';
+                togglePw.setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha');
+            });
+        }
+    </script>
+</body>
+
+</html>

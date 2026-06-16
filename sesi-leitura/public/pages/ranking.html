@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Ranking — SESI Leitura</title>
+  <link rel="stylesheet" href="../css/global.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+<nav class="bottom-nav">
+  <div class="nav-item" data-page="home.html"><span class="nav-icon">🏠</span>Início</div>
+  <div class="nav-item active" data-page="ranking.html"><span class="nav-icon">🏆</span>Ranking</div>
+  <div class="nav-item" data-page="desafios.html"><span class="nav-icon">🎯</span>Desafios</div>
+  <div class="nav-item" data-page="conquistas.html"><span class="nav-icon">🥇</span>Conquistas</div>
+  <div class="nav-item" data-page="perfil.html"><span class="nav-icon">👤</span>Perfil</div>
+</nav>
+
+<div class="page-content">
+  <div class="page-header">
+    <div class="greeting">Ranking das Turmas 🏆</div>
+    <div class="sub-greeting">Quem está lendo mais?</div>
+  </div>
+
+  <div class="section-pad">
+    <div class="tabs" style="margin-bottom:16px">
+      <div class="tab-btn active" data-tab="turmas">Turmas</div>
+      <div class="tab-btn" data-tab="alunos">Alunos</div>
+    </div>
+
+    <div id="tab-turmas">
+      <div class="ranking-list" id="ranking-turmas"></div>
+    </div>
+    <div id="tab-alunos" class="hidden">
+      <div class="ranking-list" id="ranking-alunos"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/db.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+(function() {
+  const user = Auth.requireAuth();
+  if (!user) return;
+
+  document.querySelectorAll('.nav-item').forEach(item =>
+    item.addEventListener('click', () => window.location.href = item.dataset.page)
+  );
+
+  const medals = ['🥇','🥈','🥉'];
+  const posClass = ['gold','silver','bronze'];
+  const emojis = ['🌟','📚','📖','✨','🔥'];
+
+  // Turmas ranking
+  const turmaRank = DB.getTurmaRanking();
+  document.getElementById('ranking-turmas').innerHTML = turmaRank.map((t, i) => `
+    <div class="ranking-item ${t.turma === user.turma ? 'card' : ''}">
+      <div class="rank-pos ${posClass[i] || ''}">${i < 3 ? medals[i] : (i+1)+'º'}</div>
+      <div class="rank-emoji">${emojis[i % emojis.length]}</div>
+      <div class="rank-info">
+        <div class="rank-name">Turma ${t.turma}</div>
+        <div class="rank-school">SESI</div>
+      </div>
+      <div class="rank-mins">${t.mins.toLocaleString('pt-BR')} <small>min</small></div>
+    </div>
+  `).join('');
+
+  // Student ranking
+  const studRank = DB.getStudentRanking();
+  document.getElementById('ranking-alunos').innerHTML = studRank.map((s, i) => `
+    <div class="ranking-item ${s.id === user.id ? 'card' : ''}">
+      <div class="rank-pos ${posClass[i] || ''}">${i < 3 ? medals[i] : (i+1)+'º'}</div>
+      <div class="rank-emoji">${s.avatar}</div>
+      <div class="rank-info">
+        <div class="rank-name">${s.nome}</div>
+        <div class="rank-school">Turma ${s.turma}</div>
+      </div>
+      <div class="rank-mins">${s.mins.toLocaleString('pt-BR')} <small>min</small></div>
+    </div>
+  `).join('');
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-turmas').classList.toggle('hidden', btn.dataset.tab !== 'turmas');
+      document.getElementById('tab-alunos').classList.toggle('hidden', btn.dataset.tab !== 'alunos');
+    });
+  });
+})();
+</script>
+</body>
+</html>
